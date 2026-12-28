@@ -1,6 +1,6 @@
 project:
   type: default
   title: "GeoAdapt"
-  output-dir: doc
+  output-dir: docs
   render:
     - "*.qmd"
