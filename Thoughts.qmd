@@ -1,0 +1,131 @@
+This is really cool!  I have a couple of questions just to verify that I understand it properly.  In thinking about it geometrically, but want to walk through it so you can point out if I'm missing something.
+
+1. Climate distance reshapes the map.  Mahalanobis distance rescales and decorrelates climate axes.
+2. With $M$ SNP loci, I see this as an 𝑀-dimensional box where specific locales are at unique coordinates.
+3. Your predicted allele-frequency surface (as estimated from your exponential kernel) is a two-dimensional sheet, curved through this $M$-dimensional cube.  
+4. Populations do not necessarily sit *on* the sheet but are scattered around it, which is the result of drift, demographic history, unmeasured selection, asymmetric gene flow, etc.  Some tangential thoughts related to this:
+	- The bootstrap 'slices' would be continuous, though jagged.
+	- I remember many years ago, David Chan and I were working on something tangential to this, and my memory is that this jaggedness in $M$-space would have a fractal dimensionality of 4 (not 2).
+	- In cases where we have an abrupt environmental change, your sheet would 'tear,' and instead of moving along the 2-dimensional surface of your sheet, populations would have to go around the tear (aka Wright's Shifting Landscape *ala* Gavrilets '97 Holey variant)
+5. If this is correct, a rearrangement of your additive variance equation may be helpful 
+	- *You have it as*: 
+		- $V_{A,j}(s) = 2p_j(s)[1-p_j(s)]a_j^2$
+	-  *If we factor out the minus sign: 
+		- $p_j - p_j^2 = -(p_j^2 - p_j)$
+	-  *Then complete the square* (Half the coefficient of pⱼ is −½, and its square is ¼, so add and subtract ¼): 
+		- $p_j^2 - p_j = (p_j^2 - p_j + \frac{1}{4}) - \frac{1}{4} = (p_j - \frac{1}{2})^2 - \frac{1}{4}$
+	-  Put the minus sign back in. 
+		- $p_j(1-p_j) = \frac{1}{4} - (p_j - \frac{1}{2})^2$
+	-  Multiply by $2\alpha_j^2$:
+		- $V_{A,j} = \frac{1}{2}\alpha_j^2 - 2\alpha_j^2(p_j - \frac{1}{2})^2$
+	- Then Sum over all $j$ SNPs:
+		- $V_A = \sum_{\forall j}V_{A,j} = \underbrace{\frac{1}{2}\sum_j \alpha_j^2}_{\text{maximum possible}} - \underbrace{2\sum_j \alpha_j^2 \left(p_j - \frac{1}{2}\right)^2}_{\text{loss from being off-center}}$
+	- If i'm thinking about it correctly, then
+		- $V_A$ measures the closeness to the $M$-dimensional cubes center. 
+		- Equal values of $V_A$ would then be ellipsoides center whose narrowest axes would be aligned by SNPs of largest effect.
+		- Would the smoothing here pull the points into the center and tend to lead to an overestimation of $V_A$?
+		- In some sense, this is kind of like a variance partition, $V_A(\bar{p})$ as pooled variance, $\overline{V_A(s)}$ as mean within-site, and $2\sum_j\alpha_j^2Var_s(p_j)$ as among site partitions.  ?  Would this be an effect-weight $F_{ST}$ with your map and population diffrences just part of one sums of squares decomposition?  Or have the gummies really taken a toll this break?
+6. The GWAS effects are like a shadow over this trait space.  
+	- The matrix $2\mathbf{A}^T$ projects the cube onto a bounded region of *reachable trait means*.  
+	- As you note, multiple different SNP $\delta p$ can give a similar trait shift.
+7. Is it safe to assume that since each SNP has an effect on $\mathbf{G}$ scaled by $\sqrt{2p(1-p)}$, with $\delta p$ > 0, $\mathbf{G}$ *may* change in both size & rotation even when the effects are constant?  So in some ways, the $tr[\mathbf{G}]$ only give magnitude and not direction?  Am I thinking about this correctly?
+8. If so, then the offset measured as $D^2 = \delta^T \mathbf{G}^{-1} \delta$ is small along the ellipses long axis and large across its smaller one.  This implies that two sites that make the same "shift" could face very different 'paths' to make the same change.
+
+So I think this means that $D^2$ is exactly twice the smallest allele frequency change that delivers $\delta$, which each SNP's squared change is standardized by $p(1-p)$.  If this is correct, then I think you define your offset as the *minimum evolutionary work* required and shows the duality of allele change perspective (ellipsis on a sheet) and the Mahalanobis distances (crumpled sheet inside the cube).
+## More Nuance for $D^2$
+
+ The magnitude of $D^2$ is routed through each SNPs $p(1-p)$ but it is the same for $p = 0.05$ and $p = 0.95$.  It is also the same for $\delta$ and $-\delta$. It sees how much variance there is but not how much is left in the direction needed to go.  
+
+For example, if you have a SNP with $\alpha = 1$ and a required shift of $0.15$: 
+
+| Parameter                    | $p = 0.05$ | $p = 0.95$ |
+| ---------------------------- | ---------- | ---------- |
+| $V_A$                        | 0.095      | 0.095      |
+| $D^2$                        | 0.24       | 0.24       |
+| Room left via $2\alpha(1-p)$ | 1.90       | 0.10       |
+| Reachable?                   | Yes        | No         |
+
+Both sites required a shift of about half an *additive genetic standard deviation*, so they both look equally as accessible but the second one cannot go that far because of fixation.  
+
+I made an interactive [ShinyApp](https://connect.posit.cloud/dyerlab/content/01a2bd81-13e5-c828-15f8-797452d18256) that visualizes this and shows how not all $D^2$ are reachable.   It may be a dood addition to add to the manuscript the estimation of $\Delta p^*$ in terms of the push of selection on a SNP ($\approx a^T\mathbf{G}^{-1}\delta$ from the Lande equation for the standard response to weak selection) to identify where the true cost of $\frac{D^2}{2}$ is impossible as: 
+$$
+\Delta p^* = p(1-p)a^T\mathbf{G}^{-1}\delta
+$$
+
+Defining the limits of:
+- Fixation: $a^T\mathbf{G}^{-1}\delta > \frac{1}{p}$ 
+- Loss:  $a^T\mathbf{G}^{-1}\delta < \frac{-1}{1-p}$ 
+
+There are $\Delta p^*$ that move in trait space that are impossible because they push the evolutionary path outside of fixation—again this is where Gavrilets *move around the tear in the sheet* comes into play. If we consider 2 loci, with $\alpha = 1$, and frequencies of $p = 0.95$ and $p=0.5$ (for simplicity), we can see three scenarios if we do the following possibilities. 
+
+| Scenario   | Shift | $D^2$ | Consequence                                                                                                                                               |
+| ---------- | ----- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Open       | 0.3   | 0.15  | Cheapest path fits, so $D^2$ is a good approximation                                                                                                      |
+| Rerouted   | 0.9   | 1.36  | SNP 1 hits the limit, but a change in SNP 2 provides a path.  The resulting 'shortest path' of 1.39 is about 2% longer than estimated by  $D^2$ directly. |
+| Impossible | 1.2   | 2.42  | No possible route other than going through the third locus.                                                                                               |
+
+Am I thinking about this properly or just on a tangent?
+
+
+If so, extensions relative to the [Genetic Gravity](https://doi.org/10.64898/2026.11.28.769910?ref=rodneydyer.com) model I've been working on may be helpful.  If some fraction of migrants $m$ from another local contribute then, 
+
+$$
+V_A(m) = (1-m)V_1 + mV_2 + 2m(1-m)\sum_j\alpha)j^2(p_{1j} - p_{2j})^2
+$$
+and for small $m$ (as is often the case) $V_A$ rises only if $2\sum_j\alpha^2(p_1 - p_2) > V_1 - V_2$.  Meaning that even a genetically depauperate local can raise $V_A$ if it is depauperate in the right direction.  Your derivations can give the expected sign of this relationship but genetic gravity may be able to contribute to proper directionality of connectivity.
+
+
+Given that: 
+- 1 locale
+- $M$ SNPs
+- $T$ Traits
+- $\mathbf{A}$ is the $M x T$ matrix of allele effects with row $a_i$ for SNP $i$
+- $\mathbf{W} = diag[p_i(1-p_i)]$
+- $\Delta p$ the vector of allele-frequency changes
+- $\delta = 2A^\top \Delta p$
+- $G = 2A^\top W A$
+- $D^2 = \delta^\top G^{-1}\delta$
+
+# The problem
+
+Many different **Δp** give the same **δ**. Find the cheapest one:
+
+$$
+\min_{\Delta p}\; C = \sum_l \frac{\Delta p_l^2}{p_l(1-p_l)} = \Delta p^\top W^{-1}\Delta p
+$$
+subject to
+
+$$
+2A^\top \Delta p = \delta
+$$
+
+## Derivation
+
+**1. Write the Lagrangian**, with one multiplier per trait in **λ**:
+
+$$\mathcal{L} = \Delta p^\top W^{-1}\Delta p - \lambda^\top\left(2A^\top \Delta p - \delta\right)$$
+
+**2. Set the derivative with respect to Δp to zero:**
+
+$$2W^{-1}\Delta p - 2A\lambda = 0 \;\;\Rightarrow\;\; \Delta p = WA\lambda$$
+
+**3. Use the constraint to find λ:**
+
+$$\delta = 2A^\top(WA\lambda) = (2A^\top W A)\lambda = G\lambda \;\;\Rightarrow\;\; \lambda = G^{-1}\delta$$
+
+This is where **G** appears without being put in by hand. The cheapest change is therefore:
+
+$$\Delta p^* = WA\,G^{-1}\delta$$
+
+**4. Substitute back into the cost:**
+
+$$C^* = \lambda^\top A^\top W W^{-1} W A\lambda = \lambda^\top (A^\top W A)\lambda = \tfrac{1}{2}\lambda^\top G\lambda$$ $$C^* = \tfrac{1}{2}\,\delta^\top G^{-1} G\, G^{-1}\delta = \tfrac{1}{2}\,\delta^\top G^{-1}\delta = \tfrac{1}{2}D^2$$
+
+So **D² = 2C***. The cost is strictly convex, so this is the unique minimum. ∎
+
+### Check with one SNP and one trait
+
+[Certain] There is only one way to make the shift: Δp = δ/(2α).
+
+$$C = \frac{\delta^2}{4\alpha^2 p(1-p)}, \qquad D^2 = \frac{\delta^2}{2p(1-p)\alpha^2} = 2C$$
+

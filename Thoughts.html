@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>thoughts</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="Thoughts_files/libs/clipboard/clipboard.min.js"></script>
+<script src="Thoughts_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="Thoughts_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="Thoughts_files/libs/quarto-html/popper.min.js"></script>
+<script src="Thoughts_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="Thoughts_files/libs/quarto-html/anchor.min.js"></script>
+<link href="Thoughts_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="Thoughts_files/libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="Thoughts_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="Thoughts_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="Thoughts_files/libs/bootstrap/bootstrap-138a6193a3bd40baf1e627da441a4734.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="fullcontent quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+
+
+
+<p>This is really cool! I have a couple of questions just to verify that I understand it properly. In thinking about it geometrically, but want to walk through it so you can point out if I’m missing something.</p>
+<ol type="1">
+<li>Climate distance reshapes the map. Mahalanobis distance rescales and decorrelates climate axes.</li>
+<li>With <span class="math inline">\(M\)</span> SNP loci, I see this as an 𝑀-dimensional box where specific locales are at unique coordinates.</li>
+<li>Your predicted allele-frequency surface (as estimated from your exponential kernel) is a two-dimensional sheet, curved through this <span class="math inline">\(M\)</span>-dimensional cube.<br>
+</li>
+<li>Populations do not necessarily sit <em>on</em> the sheet but are scattered around it, which is the result of drift, demographic history, unmeasured selection, asymmetric gene flow, etc. Some tangential thoughts related to this:
+<ul>
+<li>The bootstrap ‘slices’ would be continuous, though jagged.</li>
+<li>I remember many years ago, David Chan and I were working on something tangential to this, and my memory is that this jaggedness in <span class="math inline">\(M\)</span>-space would have a fractal dimensionality of 4 (not 2).</li>
+<li>In cases where we have an abrupt environmental change, your sheet would ‘tear,’ and instead of moving along the 2-dimensional surface of your sheet, populations would have to go around the tear (aka Wright’s Shifting Landscape <em>ala</em> Gavrilets ’97 Holey variant)</li>
+</ul></li>
+<li>If this is correct, a rearrangement of your additive variance equation may be helpful
+<ul>
+<li><em>You have it as</em>:
+<ul>
+<li><span class="math inline">\(V_{A,j}(s) = 2p_j(s)[1-p_j(s)]a_j^2\)</span></li>
+</ul></li>
+<li>*If we factor out the minus sign:
+<ul>
+<li><span class="math inline">\(p_j - p_j^2 = -(p_j^2 - p_j)\)</span></li>
+</ul></li>
+<li><em>Then complete the square</em> (Half the coefficient of pⱼ is −½, and its square is ¼, so add and subtract ¼):
+<ul>
+<li><span class="math inline">\(p_j^2 - p_j = (p_j^2 - p_j + \frac{1}{4}) - \frac{1}{4} = (p_j - \frac{1}{2})^2 - \frac{1}{4}\)</span></li>
+</ul></li>
+<li>Put the minus sign back in.
+<ul>
+<li><span class="math inline">\(p_j(1-p_j) = \frac{1}{4} - (p_j - \frac{1}{2})^2\)</span></li>
+</ul></li>
+<li>Multiply by <span class="math inline">\(2\alpha_j^2\)</span>:
+<ul>
+<li><span class="math inline">\(V_{A,j} = \frac{1}{2}\alpha_j^2 - 2\alpha_j^2(p_j - \frac{1}{2})^2\)</span></li>
+</ul></li>
+<li>Then Sum over all <span class="math inline">\(j\)</span> SNPs:
+<ul>
+<li><span class="math inline">\(V_A = \sum_{\forall j}V_{A,j} = \underbrace{\frac{1}{2}\sum_j \alpha_j^2}_{\text{maximum possible}} - \underbrace{2\sum_j \alpha_j^2 \left(p_j - \frac{1}{2}\right)^2}_{\text{loss from being off-center}}\)</span></li>
+</ul></li>
+<li>If i’m thinking about it correctly, then
+<ul>
+<li><span class="math inline">\(V_A\)</span> measures the closeness to the <span class="math inline">\(M\)</span>-dimensional cubes center.</li>
+<li>Equal values of <span class="math inline">\(V_A\)</span> would then be ellipsoides center whose narrowest axes would be aligned by SNPs of largest effect.</li>
+<li>Would the smoothing here pull the points into the center and tend to lead to an overestimation of <span class="math inline">\(V_A\)</span>?</li>
+<li>In some sense, this is kind of like a variance partition, <span class="math inline">\(V_A(\bar{p})\)</span> as pooled variance, <span class="math inline">\(\overline{V_A(s)}\)</span> as mean within-site, and <span class="math inline">\(2\sum_j\alpha_j^2Var_s(p_j)\)</span> as among site partitions. ? Would this be an effect-weight <span class="math inline">\(F_{ST}\)</span> with your map and population diffrences just part of one sums of squares decomposition? Or have the gummies really taken a toll this break?</li>
+</ul></li>
+</ul></li>
+<li>The GWAS effects are like a shadow over this trait space.
+<ul>
+<li>The matrix <span class="math inline">\(2\mathbf{A}^T\)</span> projects the cube onto a bounded region of <em>reachable trait means</em>.<br>
+</li>
+<li>As you note, multiple different SNP <span class="math inline">\(\delta p\)</span> can give a similar trait shift.</li>
+</ul></li>
+<li>Is it safe to assume that since each SNP has an effect on <span class="math inline">\(\mathbf{G}\)</span> scaled by <span class="math inline">\(\sqrt{2p(1-p)}\)</span>, with <span class="math inline">\(\delta p\)</span> &gt; 0, <span class="math inline">\(\mathbf{G}\)</span> <em>may</em> change in both size &amp; rotation even when the effects are constant? So in some ways, the <span class="math inline">\(tr[\mathbf{G}]\)</span> only give magnitude and not direction? Am I thinking about this correctly?</li>
+<li>If so, then the offset measured as <span class="math inline">\(D^2 = \delta^T \mathbf{G}^{-1} \delta\)</span> is small along the ellipses long axis and large across its smaller one. This implies that two sites that make the same “shift” could face very different ‘paths’ to make the same change.</li>
+</ol>
+<p>So I think this means that <span class="math inline">\(D^2\)</span> is exactly twice the smallest allele frequency change that delivers <span class="math inline">\(\delta\)</span>, which each SNP’s squared change is standardized by <span class="math inline">\(p(1-p)\)</span>. If this is correct, then I think you define your offset as the <em>minimum evolutionary work</em> required and shows the duality of allele change perspective (ellipsis on a sheet) and the Mahalanobis distances (crumpled sheet inside the cube). ## More Nuance for <span class="math inline">\(D^2\)</span></p>
+<p>The magnitude of <span class="math inline">\(D^2\)</span> is routed through each SNPs <span class="math inline">\(p(1-p)\)</span> but it is the same for <span class="math inline">\(p = 0.05\)</span> and <span class="math inline">\(p = 0.95\)</span>. It is also the same for <span class="math inline">\(\delta\)</span> and <span class="math inline">\(-\delta\)</span>. It sees how much variance there is but not how much is left in the direction needed to go.</p>
+<p>For example, if you have a SNP with <span class="math inline">\(\alpha = 1\)</span> and a required shift of <span class="math inline">\(0.15\)</span>:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th><span class="math inline">\(p = 0.05\)</span></th>
+<th><span class="math inline">\(p = 0.95\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(V_A\)</span></td>
+<td>0.095</td>
+<td>0.095</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(D^2\)</span></td>
+<td>0.24</td>
+<td>0.24</td>
+</tr>
+<tr class="odd">
+<td>Room left via <span class="math inline">\(2\alpha(1-p)\)</span></td>
+<td>1.90</td>
+<td>0.10</td>
+</tr>
+<tr class="even">
+<td>Reachable?</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p>Both sites required a shift of about half an <em>additive genetic standard deviation</em>, so they both look equally as accessible but the second one cannot go that far because of fixation.</p>
+<p>I made an interactive <a href="https://connect.posit.cloud/dyerlab/content/01a2bd81-13e5-c828-15f8-797452d18256">ShinyApp</a> that visualizes this and shows how not all <span class="math inline">\(D^2\)</span> are reachable. It may be a dood addition to add to the manuscript the estimation of <span class="math inline">\(\Delta p^*\)</span> in terms of the push of selection on a SNP (<span class="math inline">\(\approx a^T\mathbf{G}^{-1}\delta\)</span> from the Lande equation for the standard response to weak selection) to identify where the true cost of <span class="math inline">\(\frac{D^2}{2}\)</span> is impossible as: <span class="math display">\[
+\Delta p^* = p(1-p)a^T\mathbf{G}^{-1}\delta
+\]</span></p>
+<p>Defining the limits of: - Fixation: <span class="math inline">\(a^T\mathbf{G}^{-1}\delta &gt; \frac{1}{p}\)</span> - Loss: <span class="math inline">\(a^T\mathbf{G}^{-1}\delta &lt; \frac{-1}{1-p}\)</span></p>
+<p>There are <span class="math inline">\(\Delta p^*\)</span> that move in trait space that are impossible because they push the evolutionary path outside of fixation—again this is where Gavrilets <em>move around the tear in the sheet</em> comes into play. If we consider 2 loci, with <span class="math inline">\(\alpha = 1\)</span>, and frequencies of <span class="math inline">\(p = 0.95\)</span> and <span class="math inline">\(p=0.5\)</span> (for simplicity), we can see three scenarios if we do the following possibilities.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 5%">
+<col style="width: 2%">
+<col style="width: 2%">
+<col style="width: 88%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Scenario</th>
+<th>Shift</th>
+<th><span class="math inline">\(D^2\)</span></th>
+<th>Consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Open</td>
+<td>0.3</td>
+<td>0.15</td>
+<td>Cheapest path fits, so <span class="math inline">\(D^2\)</span> is a good approximation</td>
+</tr>
+<tr class="even">
+<td>Rerouted</td>
+<td>0.9</td>
+<td>1.36</td>
+<td>SNP 1 hits the limit, but a change in SNP 2 provides a path. The resulting ‘shortest path’ of 1.39 is about 2% longer than estimated by <span class="math inline">\(D^2\)</span> directly.</td>
+</tr>
+<tr class="odd">
+<td>Impossible</td>
+<td>1.2</td>
+<td>2.42</td>
+<td>No possible route other than going through the third locus.</td>
+</tr>
+</tbody>
+</table>
+<p>Am I thinking about this properly or just on a tangent?</p>
+<p>If so, extensions relative to the <a href="https://doi.org/10.64898/2026.11.28.769910?ref=rodneydyer.com">Genetic Gravity</a> model I’ve been working on may be helpful. If some fraction of migrants <span class="math inline">\(m\)</span> from another local contribute then,</p>
+<p><span class="math display">\[
+V_A(m) = (1-m)V_1 + mV_2 + 2m(1-m)\sum_j\alpha)j^2(p_{1j} - p_{2j})^2
+\]</span> and for small <span class="math inline">\(m\)</span> (as is often the case) <span class="math inline">\(V_A\)</span> rises only if <span class="math inline">\(2\sum_j\alpha^2(p_1 - p_2) &gt; V_1 - V_2\)</span>. Meaning that even a genetically depauperate local can raise <span class="math inline">\(V_A\)</span> if it is depauperate in the right direction. Your derivations can give the expected sign of this relationship but genetic gravity may be able to contribute to proper directionality of connectivity.</p>
+<p>Given that: - 1 locale - <span class="math inline">\(M\)</span> SNPs - <span class="math inline">\(T\)</span> Traits - <span class="math inline">\(\mathbf{A}\)</span> is the <span class="math inline">\(M x T\)</span> matrix of allele effects with row <span class="math inline">\(a_i\)</span> for SNP <span class="math inline">\(i\)</span> - <span class="math inline">\(\mathbf{W} = diag[p_i(1-p_i)]\)</span> - <span class="math inline">\(\Delta p\)</span> the vector of allele-frequency changes - <span class="math inline">\(\delta = 2A^\top \Delta p\)</span> - <span class="math inline">\(G = 2A^\top W A\)</span> - <span class="math inline">\(D^2 = \delta^\top G^{-1}\delta\)</span></p>
+<section id="the-problem" class="level1">
+<h1>The problem</h1>
+<p>Many different <strong>Δp</strong> give the same <strong>δ</strong>. Find the cheapest one:</p>
+<p><span class="math display">\[
+\min_{\Delta p}\; C = \sum_l \frac{\Delta p_l^2}{p_l(1-p_l)} = \Delta p^\top W^{-1}\Delta p
+\]</span> subject to</p>
+<p><span class="math display">\[
+2A^\top \Delta p = \delta
+\]</span></p>
+<section id="derivation" class="level2">
+<h2 class="anchored" data-anchor-id="derivation">Derivation</h2>
+<p><strong>1. Write the Lagrangian</strong>, with one multiplier per trait in <strong>λ</strong>:</p>
+<p><span class="math display">\[\mathcal{L} = \Delta p^\top W^{-1}\Delta p - \lambda^\top\left(2A^\top \Delta p - \delta\right)\]</span></p>
+<p><strong>2. Set the derivative with respect to Δp to zero:</strong></p>
+<p><span class="math display">\[2W^{-1}\Delta p - 2A\lambda = 0 \;\;\Rightarrow\;\; \Delta p = WA\lambda\]</span></p>
+<p><strong>3. Use the constraint to find λ:</strong></p>
+<p><span class="math display">\[\delta = 2A^\top(WA\lambda) = (2A^\top W A)\lambda = G\lambda \;\;\Rightarrow\;\; \lambda = G^{-1}\delta\]</span></p>
+<p>This is where <strong>G</strong> appears without being put in by hand. The cheapest change is therefore:</p>
+<p><span class="math display">\[\Delta p^* = WA\,G^{-1}\delta\]</span></p>
+<p><strong>4. Substitute back into the cost:</strong></p>
+<p><span class="math display">\[C^* = \lambda^\top A^\top W W^{-1} W A\lambda = \lambda^\top (A^\top W A)\lambda = \tfrac{1}{2}\lambda^\top G\lambda\]</span> <span class="math display">\[C^* = \tfrac{1}{2}\,\delta^\top G^{-1} G\, G^{-1}\delta = \tfrac{1}{2}\,\delta^\top G^{-1}\delta = \tfrac{1}{2}D^2\]</span></p>
+<p>So <strong>D² = 2C</strong>*. The cost is strictly convex, so this is the unique minimum. ∎</p>
+<section id="check-with-one-snp-and-one-trait" class="level3">
+<h3 class="anchored" data-anchor-id="check-with-one-snp-and-one-trait">Check with one SNP and one trait</h3>
+<p>[Certain] There is only one way to make the shift: Δp = δ/(2α).</p>
+<p><span class="math display">\[C = \frac{\delta^2}{4\alpha^2 p(1-p)}, \qquad D^2 = \frac{\delta^2}{2p(1-p)\alpha^2} = 2C\]</span></p>
+</section>
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
